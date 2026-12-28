@@ -1,75 +1,32 @@
-
-
 #include <stdio.h>
 
-int main() 
-
+static int read_time(int *seconds)
 {
-
-        int T = 0;
-
-        scanf("%d", &T);
-
- 
-
-        for (int i = 1; i <= T; i++)
-
-        {
-
- 
-
-               int shour = 0, sminutes = 0, ssecond = 0;
-
-               int ehour = 0, eminutes = 0, esecond = 0;
-
-               int 
-rhour = 0, rminutes = 0, rsecond = 0;
-
- 
-
-               scanf("%d:%d:%d", &shour, &sminutes, &ssecond);
-
-               scanf("%d:%d:%d", &ehour, &eminutes, &esecond);
-
- 
-
-               ehour += 24;
-
-               rhour = ehour - shour;
-
-               rminutes = eminutes - sminutes;
-
-               rsecond = esecond - ssecond;
-
- 
-
-               if (rsecond < 0)
-
-               {
-
-                       rminutes--;
-
-                       rsecond = rsecond + 60;
-
-               }
-
-               if (rminutes < 0)
-
-               {
-
-                       rhour--;
-
-                       rminutes = rminutes + 60;
-
-               }
-
-               rhour %= 24;
-
-               printf("#%d %02d:%02d:%02d", i, rhour, rminutes, rsecond);
-
-        }
-
-        return 0;
-
+    int hour, minute, second;
+    if (scanf("%d:%d:%d", &hour, &minute, &second) != 3)
+        return 0;
+    if (hour < 0 || hour >= 24 || minute < 0 || minute >= 60 ||
+        second < 0 || second >= 60)
+        return 0;
+    *seconds = hour * 3600 + minute * 60 + second;
+    return 1;
 }
 
+int main(void)
+{
+    int cases;
+    if (scanf("%d", &cases) != 1 || cases < 0)
+        return 1;
+
+    for (int i = 0; i < cases; ++i) {
+        int start, end;
+        if (!read_time(&start) || !read_time(&end)) {
+            fputs("Invalid time; expected HH:MM:SS.\n", stderr);
+            return 1;
+        }
+        int elapsed = (end - start + 24 * 3600) % (24 * 3600);
+        printf("#%d %02d:%02d:%02d\n", i + 1,
+               elapsed / 3600, elapsed / 60 % 60, elapsed % 60);
+    }
+    return 0;
+}
